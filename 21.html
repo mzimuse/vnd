@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2Ray 50 条节点 2026-11-27 21:02 CST</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f6f7f5; --card:#ffffff; --ink:#1c2420; --muted:#5c6a63; --line:#dde3de;
+    --accent:#0e7a5f; --accent-ink:#ffffff; --chip:#eef1ee; --chip-on:#0e7a5f;
+    --live:#c62f2f; --shadow:0 1px 3px rgba(20,40,30,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121614; --card:#1b201d; --ink:#e6ece8; --muted:#9fb0a6; --line:#2c332f;
+      --accent:#2ea87f; --accent-ink:#0c1512; --chip:#242b27; --chip-on:#2ea87f;
+      --live:#e5534b; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
+  /* 顶部行：标题 + 小直播按钮 */
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  h1{font-size:24px;margin:2px 0 4px;line-height:1.25}
+  .live-btn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;
+    padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+    color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+  .live-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--live)}
+  .live-btn:active{transform:scale(.97)}
+  .intro{color:var(--muted);margin:0 0 12px;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .chip{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink)}
+  /* 一键复制区 */
+  .copy-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .copy-panel h2{font-size:16px;margin:0 0 4px}
+  .copy-panel p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+  .copy-row{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{appearance:none;border:0;cursor:pointer;border-radius:10px;font-weight:700;
+    min-height:48px;padding:12px 20px;font-size:16px}
+  .btn-main{background:var(--accent);color:var(--accent-ink);flex:1 1 240px}
+  .btn-sub{background:var(--chip);color:var(--ink);border:1px solid var(--line);font-size:14px;min-height:48px}
+  .btn:active{transform:scale(.98)}
+  .copied{color:var(--accent);font-weight:700;font-size:14px;min-height:21px;margin-top:10px}
+  /* 筛选 + 节点列表 */
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
+  section h2{font-size:16px;margin:0 0 10px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .fbtn{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);
+    border-radius:999px;padding:8px 14px;min-height:38px;font-size:13.5px;cursor:pointer;font-weight:600}
+  .fbtn.on{background:var(--chip-on);color:#fff;border-color:var(--chip-on)}
+  @media (prefers-color-scheme: dark){ .fbtn.on{color:#0c1512} }
+  .node{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .node:first-of-type{border-top:0}
+  .idx{flex:none;width:26px;color:var(--muted);font-size:12.5px;text-align:right}
+  .proto{flex:none;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;
+    background:var(--chip);color:var(--accent);text-transform:uppercase;letter-spacing:.02em}
+  .nmeta{flex:1 1 auto;min-width:0}
+  .nname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nlink{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;
+    color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{flex:none;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:8px;min-width:52px;min-height:38px;padding:6px 10px;font-size:13px;cursor:pointer;font-weight:600}
+  .mini:active{transform:scale(.96)}
+  .shownote{color:var(--muted);font-size:13px;margin:10px 0 0}
+  /* 订阅来源 */
+  .sub{padding:10px 0;border-top:1px solid var(--line)}
+  .sub:first-of-type{border-top:0}
+  .sub .sname{font-weight:700;font-size:14.5px}
+  .sub .scount{color:var(--muted);font-weight:400;font-size:13px}
+  .sub .srow{display:flex;align-items:center;gap:10px;margin-top:3px}
+  .sub a{flex:1 1 auto;min-width:0;color:var(--accent);font-size:12.5px;word-break:break-all;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-decoration:none;padding:6px 0}
+  .note{color:var(--muted);font-size:13.5px}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px;"><a href="index.html" style="padding:8px 16px;border-radius:999px;background:#0b6b4f;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">当前时段</a><a href="09.html" style="padding:8px 16px;border-radius:999px;background:#e8efec;color:#1c2b26;text-decoration:none;font-weight:600;font-size:14px;">9点</a><a href="15.html" style="padding:8px 16px;border-radius:999px;background:#e8efec;color:#1c2b26;text-decoration:none;font-weight:600;font-size:14px;">15点</a><a href="21.html" style="padding:8px 16px;border-radius:999px;background:#e8efec;color:#1c2b26;text-decoration:none;font-weight:600;font-size:14px;">21点</a></div>
+
+
+  <div class="topbar">
+    <h1>V2Ray 50 条节点</h1>
+    <a class="live-btn" href="https://www.youtube.com/watch?v=FS7IPxmfEms" target="_blank" rel="noopener"><span class="dot"></span>不良林直播</a>
+  </div>
+  <p class="intro">2026-11-27 21:02 CST 这一轮的 50 条：直播二维码这次没截到，50 条全部从订阅里分层随机抽出。</p>
+
+  <div class="chips">
+    <span class="chip">最近更新 2026-11-27 21:02 CST</span>
+    <span class="chip">组成：直播 0 条 + 订阅抽样 50 条</span>
+    <span class="chip">协议：ss 15 · vless 22 · trojan 2 · vmess 4 · hysteria2 7</span>
+    <span class="chip">明文 0.0102 MB · Base64 0.0136 MB</span>
+  </div>
+
+  <div class="copy-panel">
+    <h2>一键复制全部</h2>
+    <p>点一下，50 条节点（纯文本，一行一条）全复制好，去 V2rayN 里粘贴导入就行，不用一条一条点。</p>
+    <div class="copy-row">
+      <button class="btn btn-main" id="copyAll">复制全部 50 条</button>
+      <button class="btn btn-sub" id="copyB64">复制 Base64 版</button>
+    </div>
+    <div class="copied" id="copiedMsg" role="status"></div>
+  </div>
+
+  <section>
+    <h2>节点列表（可按协议筛选）</h2>
+    <div class="filters" id="filters"></div>
+    <div id="nodeList"></div>
+    <p class="shownote" id="showNote"></p>
+  </section>
+
+  <section>
+    <h2>订阅来源（点开就能用，在 V2rayN 里添加订阅分组）· 2026-11-27 21:02 拉取</h2>
+    <div id="subList"></div>
+  </section>
+
+  <p class="note"><b>使用提示：</b>这 50 条没有在这边测过速，导入 V2rayN 后全选 → 测真延迟（Ctrl+R），挑快的用。免费节点只做备用，别用来登录银行、邮箱等重要账号。每周一的订阅邮件照常发，不受影响。</p>
+
+</div>
+
+<script>
+var NODES = ["ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@202.50.253.36:19999?#%E2%9D%93%E6%9C%AA%E7%9F%A5%E4%B8%A8yoyapai.com", "trojan://humanity@104.16.174.6:443?security=tls&sni=www.ignitelimit.com&fp=chrome&insecure=0&allowInsecure=0&type=ws&path=%2Fassignment#%F0%9F%87%BA%F0%9F%87%B8US%E7%BE%8E%E5%9B%BD%E4%B8%A8yoyapai.com", "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.96:23576?encryption=none&flow=xtls-rprx-vision&security=reality&sni=fuck.rkn&fp=chrome&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&sid=01&type=tcp&headerType=none#%F0%9F%87%B3%F0%9F%87%B1_%E8%8D%B7%E5%85%B0%20%2814%29", "hysteria2://900c8c92-1979-4c7c-8f2f-63e87d53d8fe@uk-tube-01.stre4m.net:13337?insecure=1&sni=mother-earth.fyi&security=tls#%F0%9F%87%A6%F0%9F%87%AA_AE_%E9%98%BF%E6%8B%89%E4%BC%AF%E8%81%94%E5%90%88%E9%85%8B%E9%95%BF%E5%9B%BD-%3E%F0%9F%87%A9%F0%9F%87%AA_DE_%E5%BE%B7%E5%9B%BD_IPV4", "ss://YWVzLTI1Ni1nY206S2l4THZLendqZWtHMDBybQ==@38.86.135.36:8080#%F0%9F%87%BA%F0%9F%87%B8US-38.86.135.36-6885%20%7C%20clashnodefree.com", "vless://eaf76557-2219-4799-8171-d7020adfefd0@104.18.151.231:443?encryption=none&host=steep-lake-615e.xeremed6978165.workers.dev&path=/ws&security=tls&sni=steep-lake-615e.xeremed6978165.workers.dev&type=ws#%F0%9F%87%B3%F0%9F%87%B1%20Netherlands%20089", "vless://c8c9b995-b4b9-4915-9c7d-dee94aa733ba@172.105.203.15:443?allowInsecure=1&sni=itunes.apple.com&type=ws&host=itunes.apple.com&path=/wsflow=&fp=chrome&security=tls#%E6%97%A5%E6%9C%AC%7C%40ripaojiedian", "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.202:8080#%F0%9F%87%AC%F0%9F%87%A7GB-82.38.31.202-0060", "hysteria2://900c8c92-1979-4c7c-8f2f-63e87d53d8fe@uk-tube-01.stre4m.net:13337?insecure=1&sni=mother-earth.fyi#%F0%9F%87%A9%F0%9F%87%AADE_1%7C2.3MB%2Fs", "vless://da988d4c-540f-4719-896e-a878812bad69@rrrrr.r0-4.cc.cd:443?security=tls&type=xhttp&path=%2FNgInAz8EvgxBHueA9ne8tqLzLX&host=rrrrr.r0-4.cc.cd&packetEncoding=none&alpn=http%2F1.1&sni=rrrrr.r0-4.cc.cd&fp=android&mode=auto#US%20VLESS-11%20%7C%20free-nodes", "vmess://eyJhZGQiOiAiODIuMTk4LjI0Ni4zNyIsICJhaWQiOiAiMCIsICJhbHBuIjogIiIsICJmcCI6ICIiLCAiaG9zdCI6ICIiLCAiaWQiOiAiZDEzZmMyZjUtM2UwNS00Nzk1LTgxZWItNDQxNDNhMDllNTUyIiwgIm5ldCI6ICJ0Y3AiLCAicGF0aCI6ICIiLCAicG9ydCI6ICIxODAiLCAicHMiOiAiVW5pdGVkIEtpbmdkb20iLCAic2N5IjogImF1dG8iLCAic2VjdXJpdHkiOiAiYXV0byIsICJzbmkiOiAiIiwgInRscyI6ICIiLCAidHlwZSI6ICJub25lIiwgInYiOiAiMiJ9", "vless://14c80e0e-f7ce-4991-94fc-99a1db4a9b1e@159.89.87.21:28190?flow=xtls-rprx-vision&fp=firefox&pbk=ZJRnFU-1s1JOnO8E9uZ7b00l1fPEh63fGRbdBANFRno&security=reality&sni=aws.amazon.com&type=raw#US 🇺🇸 | @Raydikalx | 2CDE8F", "vless://e75ad2eb-6c1f-45ce-8023-f5f10875df66@85.14.243.91:8443?encryption=none&security=reality&sni=edge-7577e858223c.eu-cdn539.com&fp=chrome&pbk=dPnrpjfG_vzjH20n0W7qNbWB5-dMxNSjeo2BpIsrXAE&sid=bca958b54462eba5&type=grpc&authority=&serviceName=workspace6c036b2914c6&mode=gun#%E2%9D%93%E6%9C%AA%E7%9F%A5%E4%B8%A8yoyapai.com", "vless://8fb65472-5957-4f64-ba2d-b5812b2f155a@149.130.176.140:62145?encryption=none&security=none&type=tcp&headerType=none#%F0%9F%87%A8%F0%9F%87%B4CO%E5%93%A5%E5%80%AB%E6%AF%94%E4%BA%9E%E4%B8%A8yoyapai.com", "vless://b69cf773-da16-486e-afce-a45b94f998b3@179.255.137.204:8443?encryption=none&security=tls&sni=senflarelink-node-xfcyh2.pages.dev&fp=chrome&type=ws&host=senflarelink-node-xfcyh2.pages.dev&path=%2F#%F0%9F%87%BA%F0%9F%87%B8_%E7%BE%8E%E5%9B%BD%20%284%29", "vmess://eyJ2IjoiMiIsInBzIjoiQERlbHRhS3JvbmVja2VyR2l0aHViXzMzMjJfSVBWNCIsImFkZCI6IjE3Mi42NC44MC4xIiwicG9ydCI6Ijg0NDMiLCJpZCI6IjYwNDQxNTQ4LWI2OGUtNDNiMi04MTkxLWUzYjg4NGJlNGIzYyIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0Ijoid3MiLCJwYXRoIjoiL2xNbnNaVU40LyIsImhvc3QiOiJ2MnJheTEuZG96YXBwLnh5eiIsInRscyI6InRscyIsInNuaSI6InYycmF5MS5kb3phcHAueHl6In0=", "ss://YWVzLTI1Ni1nY206WTZSOXBBdHZ4eHptR0M=@167.88.61.60:8888#%F0%9F%87%BA%F0%9F%87%B8US-167.88.61.60-6795%20%7C%20clashnodefree.com", "vless://d21d1bf2-206a-41c6-a40c-49bdd1f6f3be@172.66.157.141:443?path=%2Fc216a10ece89acba%3Fed%3D2560&security=tls&alpn=http%2F1.1&host=net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev&fp=chrome&type=ws&sni=net-bridge-c9d0c4-gw.prod-relay-3c3937.workers.dev#%F0%9F%87%A9%F0%9F%87%AA%20Germany%20298", "vless://3b01a777-55e7-49f6-8637-d94ee69607c6@kozel.cc.cd:443?sni=kozel.cc.cd&type=ws&host=kozel.cc.cd&path=/118.151.222.66=17317fp=chromesecurity=tls#%F0%9F%87%B8%F0%9F%87%AC%5Bwww.v2nodes.com%5D%20vless-SG-7...", "ss://YWVzLTI1Ni1jZmI6VWtYUnNYdlI2YnVETUcyWQ==@5.188.181.201:9001#%F0%9F%87%AA%F0%9F%87%B8ES-5.188.181.201-0187", "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTphYmM2MmYwMC05NWE4LTRjMmUtYTg1ZC0zNmEyY2RjOTc3ZGE=@waic.pro.main.sys-metric-report.com:28014#%F0%9F%87%AD%F0%9F%87%B0HK_1%7C2.2MB%2Fs", "vless://2af77824-f83d-4f50-9dd0-560bb6e7cd45@107.172.214.195:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=academy.nvidia.com&fp=firefox&pbk=jK8yu9AMtNQ4J_uKE1inAzJr6V5J4GNK3sAN6nZBbUo&type=tcp&headerType=none&host=academy.nvidia.com&path=%2F#US%20VLESS-59%20%7C%20free-nodes", "hysteria2://H7mP2xY9kJ4nQ8wR5tF6vB3z@202.146.222.174:443?insecure=1&security=tls&sni=https%3A%2F%2Ft.me%2FWangCai2%F0%9F%87%A8%F0%9F%87%B3#Hong+Kong", "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpUeVdJeTZwYWlGVVg@38.99.82.34:443#US 🇺🇸 | @Raydikalx | 0C1ED5", "vless://2acc3742-c568-11f1-9902-a337233c6cda@fr5.wizard.select:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=fr5.wizard.select&fp=firefox&pbk=uqLRHVERHP974FJk39ltiV8pkcGAWYKJfOJ1nMALahU&sid=984f&spx=%2F8k3TDsPnYUrkk2v&type=tcp&headerType=none#%F0%9F%87%AA%F0%9F%87%AAEE%E7%88%B1%E6%B2%99%E5%B0%BC%E4%BA%9A%E4%B8%A8yoyapai.com", "vless://304a1e62-eb26-4b44-994e-b96a70fff9b4@ad-013.pixel9xdmq.info:8443?encryption=none&security=tls&sni=ad-013.pixel9xdmq.info&fp=chrome&insecure=0&allowInsecure=0&type=ws&host=ad-013.pixel9xdmq.info&path=%2F#CA%E5%8A%A0%E6%8B%BF%E5%A4%A7%E4%B8%A8yoyapai.com", "vless://a71d6c6d-c95e-4ec1-a892-22e21733bf09@178.248.236.229:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=144.hexdey.com&fp=firefox&pbk=_3mkK8SY6YVqws73SUVPKL77tzxDVNUt4ag9J9ec-D0&sid=d05a120d3506d2cc&type=tcp&headerType=none#%F0%9F%87%B7%F0%9F%87%BA_%E4%BF%84%E7%BD%97%E6%96%AF%20%2816%29", "vmess://eyJ2IjoiMiIsInBzIjoiQERlbHRhS3JvbmVja2VyR2l0aHViXzI5NzRfSVBWNCIsImFkZCI6IjEwNC4xNy43Ny43NyIsInBvcnQiOiI4NDQzIiwiaWQiOiI2MDQ0MTU0OC1iNjhlLTQzYjItODE5MS1lM2I4ODRiZTRiM2MiLCJhaWQiOiIwIiwic2N5IjoiYXV0byIsIm5ldCI6IndzIiwicGF0aCI6Ii9sTW5zWlVONC8iLCJob3N0IjoidjJyYXkxLmRvemFwcC54eXoiLCJ0bHMiOiJ0bHMiLCJzbmkiOiJ2MnJheTEuZG96YXBwLnh5eiJ9", "ss://YWVzLTI1Ni1nY206Rm9PaUdsa0FBOXlQRUdQ@167.88.62.68:7307#%F0%9F%87%BA%F0%9F%87%B8US-167.88.62.68-6619%20%7C%20clashnodefree.com", "vless://75c5f51b-d548-4eab-a26e-aa10fc3dbc7b@147.93.173.45:10444?security=reality&type=tcp&packetEncoding=none&sni=video.yandex.ru&fp=chrome&flow=xtls-rprx-vision&sid=8debcf36f1cc69ff&pbk=0oTkcqwLTUNLnSOP-VUWErmy6usAIg-biBE6ioZO-Vo#%F0%9F%87%B8%F0%9F%87%AC%20Singapore%2056", "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@62.210.91.2:23576?#%F0%9F%87%AB%F0%9F%87%B7%5Bwww.v2nodes.com%5D%20vless-FR-1...%20%233", "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.230.230.18:19999#%F0%9F%87%BA%F0%9F%87%B8US-185.230.230.18-0036", "hysteria2://900c8c92-1979-4c7c-8f2f-63e87d53d8fe@uk-tube-01.stre4m.net:13337?insecure=1&sni=mother-earth.fyi#%F0%9F%87%A9%F0%9F%87%AADE_2%7C1.7MB%2Fs", "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@202.50.253.54:19999?#DE%20SS-53%20%7C%20free-nodes", "ss://YWVzLTI1Ni1nY206a0RXdlhZWm9UQmNHa0M0@51.79.49.116:8882#Canada", "vmess://eyJ2IjpudWxsLCJwcyI6IlVTIPCfh7rwn4e4IHwgQFJheWRpa2FseCB8IEZDOTc4RSIsImFkZCI6IjM4LjY0LjEzOC4xMzUiLCJwb3J0IjoxMjcwLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6bnVsbCwiaG9zdCI6IiIsImFscG4iOm51bGwsInBhdGgiOiIvIiwidGxzIjoidGxzIiwic25pIjoieG1maGxweS5jb20iLCJmcCI6bnVsbCwibmFtZSI6IlVTIPCfh7rwn4e4IHwgQFJheWRpa2FseCB8IEZDOTc4RSJ9", "vless://81d55675-8570-4b40-9a77-3125339a0f86@104.17.144.29:8880?encryption=none&security=none&type=ws&host=spring-sound-8d8e.36-9ff.workers.dev&path=%2Fpyip%3DProxyIP.KR.CMLiussss.net#%F0%9F%87%B0%F0%9F%87%B7KR%E9%9F%A9%E5%9C%8B%E4%B8%A8yoyapai.com", "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@202.50.253.36:19999?#%F0%9F%87%AE%F0%9F%87%B9IT%E6%84%8F%E5%A4%A7%E5%88%A9%E4%B8%A8yoyapai.com", "vless://978d2a58-bd01-4b61-b953-dc8e66728460@hw8.iranichergh.com:993?encryption=none&security=tls&sni=hw8.iranichergh.com.&fp=chrome&alpn=http%2F1.1&type=ws&path=%2F#%E6%AF%8F%E5%A4%A9%E6%9B%B4%E6%96%B0%EF%BC%8C%E8%AF%B7%E5%8A%A0%E7%94%B5%E6%8A%A5%E7%BE%A4%E9%98%B2%E6%AD%A2%E5%A4%B1%E8%81%94", "hysteria2://dongtaiwang.com@[2001:bc8:32d7:17b::10]:22000?security=tls&sni=www.microsoft.com&insecure=1&alpn=h3#%F0%9F%87%AB%F0%9F%87%B7_FR_%E6%B3%95%E5%9B%BD_IPV6", "ss://YWVzLTI1Ni1nY206ZmFCQW9ENTRrODdVSkc3@38.86.135.27:2375#%F0%9F%87%BA%F0%9F%87%B8US-38.86.135.27-6361%20%7C%20clashnodefree.com", "vless://70756c73-0000-4000-8000-650000000000@199.181.197.99:443?&security=tls&fp=chrome&sni=parsa-panel-u48we.wotic15356.workers.dev&type=ws&headerType=none&host=parsa-panel-u48we.wotic15356.workers.dev&path=%2Fpulsefp%3Dchrome#%F0%9F%87%A9%F0%9F%87%AA%20Germany%20229", "hysteria2://fa937345-6d3e-4ff4-8127-1a836987a0db@195.63.128.21:10444?sni=germany.cloudhouse1.ru#%40OutlineReleasedKey%20%236", "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.210:8080#%F0%9F%87%AC%F0%9F%87%A7GB-82.38.31.210-0072", "hysteria2://AIbXqmbagi8c_pPQF8UkyQRgAlGbk5aT@nemazu.grandserver8.ir:8445?insecure=1&obfs=salamander&obfs-password=5wnhum8v8a5f8m9z&sni=donige.grandserver8.ir#%F0%9F%87%B3%F0%9F%87%B1NL_1%7C1.9MB%2Fs", "vless://ec613575-5972-41c9-a50f-9577bcd96ce3@sssssss.260920-3.kdns.fr:443?security=tls&type=xhttp&path=%2FNgInAz8EvgxBHueA9ne8tqLzLX&host=sssssss.260920-3.kdns.fr&packetEncoding=none&alpn=http%2F1.1&sni=sssssss.260920-3.kdns.fr&fp=android&mode=auto#US%20VLESS-06%20%7C%20free-nodes", "vless://6202b230-417c-4d8e-b624-0f71afa9c75d@185.225.195.30:8880?security=none&type=ws&path=/&host=vms.lifetime18.workers.dev&packetEncoding=xudp&encryption=none#United+Arab+Emirates", "vless://d65cc14c-f53f-4fe2-b262-97856601319c@169.40.42.74:443?flow=xtls-rprx-vision&fp=random&host=yahoo.com&pbk=e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg&security=reality&sid=c39cc7310a&sni=yahoo.com&type=tcp#US 🇺🇸 | @Raydikalx | CAE680", "trojan://2bcfbfba-b446-4ad5-93ad-72af9e008f61@blackshadow.dpdns.org:443?security=tls&sni=blackshadow.dpdns.org&insecure=0&allowInsecure=0&type=ws&host=blackshadow.dpdns.org&path=%2F195.123.218.174-443#%E7%BE%8E%E5%9C%8B%E4%B8%A8yoyapai.com", "ss://YWVzLTI1Ni1nY206N2UxZGQ0YzU1YmY4NWRhNQ@212.192.13.91:30129?#%F0%9F%87%B7%F0%9F%87%BA%20RU%E4%BF%84%E7%BE%85%E6%96%AF%E4%B8%A8yoyapai.com"];
+var B64 = "c3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2V2xKd1oyRkNaVWQ0ZEVWT1NWaG5kbWh3YTFwQ1MzbzVSMjVYVWxNeVpGbGplRGxQSzJFeWFYZE9ORDBAMjAyLjUwLjI1My4zNjoxOTk5OT8jJUUyJTlEJTkzJUU2JTlDJUFBJUU3JTlGJUE1JUU0JUI4JUE4eW95YXBhaS5jb20KdHJvamFuOi8vaHVtYW5pdHlAMTA0LjE2LjE3NC42OjQ0Mz9zZWN1cml0eT10bHMmc25pPXd3dy5pZ25pdGVsaW1pdC5jb20mZnA9Y2hyb21lJmluc2VjdXJlPTAmYWxsb3dJbnNlY3VyZT0wJnR5cGU9d3MmcGF0aD0lMkZhc3NpZ25tZW50IyVGMCU5RiU4NyVCQSVGMCU5RiU4NyVCOFVTJUU3JUJFJThFJUU1JTlCJUJEJUU0JUI4JUE4eW95YXBhaS5jb20Kdmxlc3M6Ly80OGZmMmI3MC1lMTgwLTU4MmYtODg2Ni1kOWEyZWRlZWQ1ZjVANTEuMTU4LjIwNi45NjoyMzU3Nj9lbmNyeXB0aW9uPW5vbmUmZmxvdz14dGxzLXJwcngtdmlzaW9uJnNlY3VyaXR5PXJlYWxpdHkmc25pPWZ1Y2sucmtuJmZwPWNocm9tZSZwYms9MXk1aDJGR1dLWFRKOXhMUENxUG82TXc3UnhvWnpoNmZHa0VRS054cFozcyZzaWQ9MDEmdHlwZT10Y3AmaGVhZGVyVHlwZT1ub25lIyVGMCU5RiU4NyVCMyVGMCU5RiU4NyVCMV8lRTglOEQlQjclRTUlODUlQjAlMjAlMjgxNCUyOQpoeXN0ZXJpYTI6Ly85MDBjOGM5Mi0xOTc5LTRjN2MtOGYyZi02M2U4N2Q1M2Q4ZmVAdWstdHViZS0wMS5zdHJlNG0ubmV0OjEzMzM3P2luc2VjdXJlPTEmc25pPW1vdGhlci1lYXJ0aC5meWkmc2VjdXJpdHk9dGxzIyVGMCU5RiU4NyVBNiVGMCU5RiU4NyVBQV9BRV8lRTklOTglQkYlRTYlOEIlODklRTQlQkMlQUYlRTglODElOTQlRTUlOTAlODglRTklODUlOEIlRTklOTUlQkYlRTUlOUIlQkQtJTNFJUYwJTlGJTg3JUE5JUYwJTlGJTg3JUFBX0RFXyVFNSVCRSVCNyVFNSU5QiVCRF9JUFY0CnNzOi8vWVdWekxUSTFOaTFuWTIwNlMybDRUSFpMZW5kcVpXdEhNREJ5YlE9PUAzOC44Ni4xMzUuMzY6ODA4MCMlRjAlOUYlODclQkElRjAlOUYlODclQjhVUy0zOC44Ni4xMzUuMzYtNjg4NSUyMCU3QyUyMGNsYXNobm9kZWZyZWUuY29tCnZsZXNzOi8vZWFmNzY1NTctMjIxOS00Nzk5LTgxNzEtZDcwMjBhZGZlZmQwQDEwNC4xOC4xNTEuMjMxOjQ0Mz9lbmNyeXB0aW9uPW5vbmUmaG9zdD1zdGVlcC1sYWtlLTYxNWUueGVyZW1lZDY5NzgxNjUud29ya2Vycy5kZXYmcGF0aD0vd3Mmc2VjdXJpdHk9dGxzJnNuaT1zdGVlcC1sYWtlLTYxNWUueGVyZW1lZDY5NzgxNjUud29ya2Vycy5kZXYmdHlwZT13cyMlRjAlOUYlODclQjMlRjAlOUYlODclQjElMjBOZXRoZXJsYW5kcyUyMDA4OQp2bGVzczovL2M4YzliOTk1LWI0YjktNDkxNS05YzdkLWRlZTk0YWE3MzNiYUAxNzIuMTA1LjIwMy4xNTo0NDM/YWxsb3dJbnNlY3VyZT0xJnNuaT1pdHVuZXMuYXBwbGUuY29tJnR5cGU9d3MmaG9zdD1pdHVuZXMuYXBwbGUuY29tJnBhdGg9L3dzZmxvdz0mZnA9Y2hyb21lJnNlY3VyaXR5PXRscyMlRTYlOTclQTUlRTYlOUMlQUMlN0MlNDByaXBhb2ppZWRpYW4Kc3M6Ly9ZMmhoWTJoaE1qQXRhV1YwWmkxd2IyeDVNVE13TlRwck1XUkNUMjFQUWpSdmNXazNWVzF3TXpkaE1XSlJAODIuMzguMzEuMjAyOjgwODAjJUYwJTlGJTg3JUFDJUYwJTlGJTg3JUE3R0ItODIuMzguMzEuMjAyLTAwNjAKaHlzdGVyaWEyOi8vOTAwYzhjOTItMTk3OS00YzdjLThmMmYtNjNlODdkNTNkOGZlQHVrLXR1YmUtMDEuc3RyZTRtLm5ldDoxMzMzNz9pbnNlY3VyZT0xJnNuaT1tb3RoZXItZWFydGguZnlpIyVGMCU5RiU4NyVBOSVGMCU5RiU4NyVBQURFXzElN0MyLjNNQiUyRnMKdmxlc3M6Ly9kYTk4OGQ0Yy01NDBmLTQ3MTktODk2ZS1hODc4ODEyYmFkNjlAcnJycnIucjAtNC5jYy5jZDo0NDM/c2VjdXJpdHk9dGxzJnR5cGU9eGh0dHAmcGF0aD0lMkZOZ0luQXo4RXZneEJIdWVBOW5lOHRxTHpMWCZob3N0PXJycnJyLnIwLTQuY2MuY2QmcGFja2V0RW5jb2Rpbmc9bm9uZSZhbHBuPWh0dHAlMkYxLjEmc25pPXJycnJyLnIwLTQuY2MuY2QmZnA9YW5kcm9pZCZtb2RlPWF1dG8jVVMlMjBWTEVTUy0xMSUyMCU3QyUyMGZyZWUtbm9kZXMKdm1lc3M6Ly9leUpoWkdRaU9pQWlPREl1TVRrNExqSTBOaTR6TnlJc0lDSmhhV1FpT2lBaU1DSXNJQ0poYkhCdUlqb2dJaUlzSUNKbWNDSTZJQ0lpTENBaWFHOXpkQ0k2SUNJaUxDQWlhV1FpT2lBaVpERXpabU15WmpVdE0yVXdOUzAwTnprMUxUZ3haV0l0TkRReE5ETmhNRGxsTlRVeUlpd2dJbTVsZENJNklDSjBZM0FpTENBaWNHRjBhQ0k2SUNJaUxDQWljRzl5ZENJNklDSXhPREFpTENBaWNITWlPaUFpVlc1cGRHVmtJRXRwYm1ka2IyMGlMQ0FpYzJONUlqb2dJbUYxZEc4aUxDQWljMlZqZFhKcGRIa2lPaUFpWVhWMGJ5SXNJQ0p6Ym1raU9pQWlJaXdnSW5Sc2N5STZJQ0lpTENBaWRIbHdaU0k2SUNKdWIyNWxJaXdnSW5ZaU9pQWlNaUo5CnZsZXNzOi8vMTRjODBlMGUtZjdjZS00OTkxLTk0ZmMtOTlhMWRiNGE5YjFlQDE1OS44OS44Ny4yMToyODE5MD9mbG93PXh0bHMtcnByeC12aXNpb24mZnA9ZmlyZWZveCZwYms9WkpSbkZVLTFzMUpPbk84RTl1WjdiMDBsMWZQRWg2M2ZHUmJkQkFORlJubyZzZWN1cml0eT1yZWFsaXR5JnNuaT1hd3MuYW1hem9uLmNvbSZ0eXBlPXJhdyNVUyDwn4e68J+HuCB8IEBSYXlkaWthbHggfCAyQ0RFOEYKdmxlc3M6Ly9lNzVhZDJlYi02YzFmLTQ1Y2UtODAyMy1mNWYxMDg3NWRmNjZAODUuMTQuMjQzLjkxOjg0NDM/ZW5jcnlwdGlvbj1ub25lJnNlY3VyaXR5PXJlYWxpdHkmc25pPWVkZ2UtNzU3N2U4NTgyMjNjLmV1LWNkbjUzOS5jb20mZnA9Y2hyb21lJnBiaz1kUG5ycGpmR192empIMjBuMFc3cU5iV0I1LWRNeE5TamVvMkJwSXNyWEFFJnNpZD1iY2E5NThiNTQ0NjJlYmE1JnR5cGU9Z3JwYyZhdXRob3JpdHk9JnNlcnZpY2VOYW1lPXdvcmtzcGFjZTZjMDM2YjI5MTRjNiZtb2RlPWd1biMlRTIlOUQlOTMlRTYlOUMlQUElRTclOUYlQTUlRTQlQjglQTh5b3lhcGFpLmNvbQp2bGVzczovLzhmYjY1NDcyLTU5NTctNGY2NC1iYTJkLWI1ODEyYjJmMTU1YUAxNDkuMTMwLjE3Ni4xNDA6NjIxNDU/ZW5jcnlwdGlvbj1ub25lJnNlY3VyaXR5PW5vbmUmdHlwZT10Y3AmaGVhZGVyVHlwZT1ub25lIyVGMCU5RiU4NyVBOCVGMCU5RiU4NyVCNENPJUU1JTkzJUE1JUU1JTgwJUFCJUU2JUFGJTk0JUU0JUJBJTlFJUU0JUI4JUE4eW95YXBhaS5jb20Kdmxlc3M6Ly9iNjljZjc3My1kYTE2LTQ4NmUtYWZjZS1hNDViOTRmOTk4YjNAMTc5LjI1NS4xMzcuMjA0Ojg0NDM/ZW5jcnlwdGlvbj1ub25lJnNlY3VyaXR5PXRscyZzbmk9c2VuZmxhcmVsaW5rLW5vZGUteGZjeWgyLnBhZ2VzLmRldiZmcD1jaHJvbWUmdHlwZT13cyZob3N0PXNlbmZsYXJlbGluay1ub2RlLXhmY3loMi5wYWdlcy5kZXYmcGF0aD0lMkYjJUYwJTlGJTg3JUJBJUYwJTlGJTg3JUI4XyVFNyVCRSU4RSVFNSU5QiVCRCUyMCUyODQlMjkKdm1lc3M6Ly9leUoySWpvaU1pSXNJbkJ6SWpvaVFFUmxiSFJoUzNKdmJtVmphMlZ5UjJsMGFIVmlYek16TWpKZlNWQldOQ0lzSW1Ga1pDSTZJakUzTWk0Mk5DNDRNQzR4SWl3aWNHOXlkQ0k2SWpnME5ETWlMQ0pwWkNJNklqWXdORFF4TlRRNExXSTJPR1V0TkROaU1pMDRNVGt4TFdVellqZzROR0psTkdJell5SXNJbUZwWkNJNklqQWlMQ0p6WTNraU9pSmhkWFJ2SWl3aWJtVjBJam9pZDNNaUxDSndZWFJvSWpvaUwyeE5ibk5hVlU0MEx5SXNJbWh2YzNRaU9pSjJNbkpoZVRFdVpHOTZZWEJ3TG5oNWVpSXNJblJzY3lJNkluUnNjeUlzSW5OdWFTSTZJbll5Y21GNU1TNWtiM3BoY0hBdWVIbDZJbjA9CnNzOi8vWVdWekxUSTFOaTFuWTIwNldUWlNPWEJCZEhaNGVIcHRSME09QDE2Ny44OC42MS42MDo4ODg4IyVGMCU5RiU4NyVCQSVGMCU5RiU4NyVCOFVTLTE2Ny44OC42MS42MC02Nzk1JTIwJTdDJTIwY2xhc2hub2RlZnJlZS5jb20Kdmxlc3M6Ly9kMjFkMWJmMi0yMDZhLTQxYzYtYTQwYy00OWJkZDFmNmYzYmVAMTcyLjY2LjE1Ny4xNDE6NDQzP3BhdGg9JTJGYzIxNmExMGVjZTg5YWNiYSUzRmVkJTNEMjU2MCZzZWN1cml0eT10bHMmYWxwbj1odHRwJTJGMS4xJmhvc3Q9bmV0LWJyaWRnZS1jOWQwYzQtZ3cucHJvZC1yZWxheS0zYzM5Mzcud29ya2Vycy5kZXYmZnA9Y2hyb21lJnR5cGU9d3Mmc25pPW5ldC1icmlkZ2UtYzlkMGM0LWd3LnByb2QtcmVsYXktM2MzOTM3LndvcmtlcnMuZGV2IyVGMCU5RiU4NyVBOSVGMCU5RiU4NyVBQSUyMEdlcm1hbnklMjAyOTgKdmxlc3M6Ly8zYjAxYTc3Ny01NWU3LTQ5ZjYtODYzNy1kOTRlZTY5NjA3YzZAa296ZWwuY2MuY2Q6NDQzP3NuaT1rb3plbC5jYy5jZCZ0eXBlPXdzJmhvc3Q9a296ZWwuY2MuY2QmcGF0aD0vMTE4LjE1MS4yMjIuNjY9MTczMTdmcD1jaHJvbWVzZWN1cml0eT10bHMjJUYwJTlGJTg3JUI4JUYwJTlGJTg3JUFDJTVCd3d3LnYybm9kZXMuY29tJTVEJTIwdmxlc3MtU0ctNy4uLgpzczovL1lXVnpMVEkxTmkxalptSTZWV3RZVW5OWWRsSTJZblZFVFVjeVdRPT1ANS4xODguMTgxLjIwMTo5MDAxIyVGMCU5RiU4NyVBQSVGMCU5RiU4NyVCOEVTLTUuMTg4LjE4MS4yMDEtMDE4NwpzczovL1kyaGhZMmhoTWpBdGFXVjBaaTF3YjJ4NU1UTXdOVHBoWW1NMk1tWXdNQzA1TldFNExUUmpNbVV0WVRnMVpDMHpObUV5WTJSak9UYzNaR0U9QHdhaWMucHJvLm1haW4uc3lzLW1ldHJpYy1yZXBvcnQuY29tOjI4MDE0IyVGMCU5RiU4NyVBRCVGMCU5RiU4NyVCMEhLXzElN0MyLjJNQiUyRnMKdmxlc3M6Ly8yYWY3NzgyNC1mODNkLTRmNTAtOWRkMC01NjBiYjZlN2NkNDVAMTA3LjE3Mi4yMTQuMTk1OjQ0Mz9lbmNyeXB0aW9uPW5vbmUmZmxvdz14dGxzLXJwcngtdmlzaW9uJnNlY3VyaXR5PXJlYWxpdHkmc25pPWFjYWRlbXkubnZpZGlhLmNvbSZmcD1maXJlZm94JnBiaz1qSzh5dTlBTXROUTRKX3VLRTFpbkF6SnI2VjVKNEdOSzNzQU42blpCYlVvJnR5cGU9dGNwJmhlYWRlclR5cGU9bm9uZSZob3N0PWFjYWRlbXkubnZpZGlhLmNvbSZwYXRoPSUyRiNVUyUyMFZMRVNTLTU5JTIwJTdDJTIwZnJlZS1ub2RlcwpoeXN0ZXJpYTI6Ly9IN21QMnhZOWtKNG5ROHdSNXRGNnZCM3pAMjAyLjE0Ni4yMjIuMTc0OjQ0Mz9pbnNlY3VyZT0xJnNlY3VyaXR5PXRscyZzbmk9aHR0cHMlM0ElMkYlMkZ0Lm1lJTJGV2FuZ0NhaTIlRjAlOUYlODclQTglRjAlOUYlODclQjMjSG9uZytLb25nCnNzOi8vWTJoaFkyaGhNakF0YVdWMFppMXdiMng1TVRNd05UcFVlVmRKZVRad1lXbEdWVmdAMzguOTkuODIuMzQ6NDQzI1VTIPCfh7rwn4e4IHwgQFJheWRpa2FseCB8IDBDMUVENQp2bGVzczovLzJhY2MzNzQyLWM1NjgtMTFmMS05OTAyLWEzMzcyMzNjNmNkYUBmcjUud2l6YXJkLnNlbGVjdDo0NDM/ZW5jcnlwdGlvbj1ub25lJmZsb3c9eHRscy1ycHJ4LXZpc2lvbiZzZWN1cml0eT1yZWFsaXR5JnNuaT1mcjUud2l6YXJkLnNlbGVjdCZmcD1maXJlZm94JnBiaz11cUxSSFZFUkhQOTc0RkprMzlsdGlWOHBrY0dBV1lLSmZPSjFuTUFMYWhVJnNpZD05ODRmJnNweD0lMkY4azNURHNQbllVcmtrMnYmdHlwZT10Y3AmaGVhZGVyVHlwZT1ub25lIyVGMCU5RiU4NyVBQSVGMCU5RiU4NyVBQUVFJUU3JTg4JUIxJUU2JUIyJTk5JUU1JUIwJUJDJUU0JUJBJTlBJUU0JUI4JUE4eW95YXBhaS5jb20Kdmxlc3M6Ly8zMDRhMWU2Mi1lYjI2LTRiNDQtOTk0ZS1iOTZhNzBmZmY5YjRAYWQtMDEzLnBpeGVsOXhkbXEuaW5mbzo4NDQzP2VuY3J5cHRpb249bm9uZSZzZWN1cml0eT10bHMmc25pPWFkLTAxMy5waXhlbDl4ZG1xLmluZm8mZnA9Y2hyb21lJmluc2VjdXJlPTAmYWxsb3dJbnNlY3VyZT0wJnR5cGU9d3MmaG9zdD1hZC0wMTMucGl4ZWw5eGRtcS5pbmZvJnBhdGg9JTJGI0NBJUU1JThBJUEwJUU2JThCJUJGJUU1JUE0JUE3JUU0JUI4JUE4eW95YXBhaS5jb20Kdmxlc3M6Ly9hNzFkNmM2ZC1jOTVlLTRlYzEtYTg5Mi0yMmUyMTczM2JmMDlAMTc4LjI0OC4yMzYuMjI5OjQ0Mz9lbmNyeXB0aW9uPW5vbmUmZmxvdz14dGxzLXJwcngtdmlzaW9uJnNlY3VyaXR5PXJlYWxpdHkmc25pPTE0NC5oZXhkZXkuY29tJmZwPWZpcmVmb3gmcGJrPV8zbWtLOFNZNllWcXdzNzNTVVZQS0w3N3R6eERWTlV0NGFnOUo5ZWMtRDAmc2lkPWQwNWExMjBkMzUwNmQyY2MmdHlwZT10Y3AmaGVhZGVyVHlwZT1ub25lIyVGMCU5RiU4NyVCNyVGMCU5RiU4NyVCQV8lRTQlQkYlODQlRTclQkQlOTclRTYlOTYlQUYlMjAlMjgxNiUyOQp2bWVzczovL2V5SjJJam9pTWlJc0luQnpJam9pUUVSbGJIUmhTM0p2Ym1WamEyVnlSMmwwYUhWaVh6STVOelJmU1ZCV05DSXNJbUZrWkNJNklqRXdOQzR4Tnk0M055NDNOeUlzSW5CdmNuUWlPaUk0TkRReklpd2lhV1FpT2lJMk1EUTBNVFUwT0MxaU5qaGxMVFF6WWpJdE9ERTVNUzFsTTJJNE9EUmlaVFJpTTJNaUxDSmhhV1FpT2lJd0lpd2ljMk41SWpvaVlYVjBieUlzSW01bGRDSTZJbmR6SWl3aWNHRjBhQ0k2SWk5c1RXNXpXbFZPTkM4aUxDSm9iM04wSWpvaWRqSnlZWGt4TG1SdmVtRndjQzU0ZVhvaUxDSjBiSE1pT2lKMGJITWlMQ0p6Ym1raU9pSjJNbkpoZVRFdVpHOTZZWEJ3TG5oNWVpSjkKc3M6Ly9ZV1Z6TFRJMU5pMW5ZMjA2Um05UGFVZHNhMEZCT1hsUVJVZFFAMTY3Ljg4LjYyLjY4OjczMDcjJUYwJTlGJTg3JUJBJUYwJTlGJTg3JUI4VVMtMTY3Ljg4LjYyLjY4LTY2MTklMjAlN0MlMjBjbGFzaG5vZGVmcmVlLmNvbQp2bGVzczovLzc1YzVmNTFiLWQ1NDgtNGVhYi1hMjZlLWFhMTBmYzNkYmM3YkAxNDcuOTMuMTczLjQ1OjEwNDQ0P3NlY3VyaXR5PXJlYWxpdHkmdHlwZT10Y3AmcGFja2V0RW5jb2Rpbmc9bm9uZSZzbmk9dmlkZW8ueWFuZGV4LnJ1JmZwPWNocm9tZSZmbG93PXh0bHMtcnByeC12aXNpb24mc2lkPThkZWJjZjM2ZjFjYzY5ZmYmcGJrPTBvVGtjcXdMVFVOTG5TT1AtVlVXRXJteTZ1c0FJZy1iaUJFNmlvWk8tVm8jJUYwJTlGJTg3JUI4JUYwJTlGJTg3JUFDJTIwU2luZ2Fwb3JlJTIwNTYKdmxlc3M6Ly80OGZmMmI3MC1lMTgwLTU4MmYtODg2Ni1kOWEyZWRlZWQ1ZjVANjIuMjEwLjkxLjI6MjM1NzY/IyVGMCU5RiU4NyVBQiVGMCU5RiU4NyVCNyU1Qnd3dy52Mm5vZGVzLmNvbSU1RCUyMHZsZXNzLUZSLTEuLi4lMjAlMjMzCnNzOi8vWVdWekxUSTFOaTFuWTIwNldsSndaMkZDWlVkNGRFVk9TVmhuZG1od2ExcENTM281UjI1WFVsTXlaRmxqZURsUEsyRXlhWGRPTkQwPUAxODUuMjMwLjIzMC4xODoxOTk5OSMlRjAlOUYlODclQkElRjAlOUYlODclQjhVUy0xODUuMjMwLjIzMC4xOC0wMDM2Cmh5c3RlcmlhMjovLzkwMGM4YzkyLTE5NzktNGM3Yy04ZjJmLTYzZTg3ZDUzZDhmZUB1ay10dWJlLTAxLnN0cmU0bS5uZXQ6MTMzMzc/aW5zZWN1cmU9MSZzbmk9bW90aGVyLWVhcnRoLmZ5aSMlRjAlOUYlODclQTklRjAlOUYlODclQUFERV8yJTdDMS43TUIlMkZzCnNzOi8vWVdWekxUSTFOaTFuWTIwNldsSndaMkZDWlVkNGRFVk9TVmhuZG1od2ExcENTM281UjI1WFVsTXlaRmxqZURsUEsyRXlhWGRPTkQwQDIwMi41MC4yNTMuNTQ6MTk5OTk/I0RFJTIwU1MtNTMlMjAlN0MlMjBmcmVlLW5vZGVzCnNzOi8vWVdWekxUSTFOaTFuWTIwNmEwUlhkbGhaV205VVFtTkhhME0wQDUxLjc5LjQ5LjExNjo4ODgyI0NhbmFkYQp2bWVzczovL2V5SjJJanB1ZFd4c0xDSndjeUk2SWxWVElQQ2ZoN3J3bjRlNElId2dRRkpoZVdScGEyRnNlQ0I4SUVaRE9UYzRSU0lzSW1Ga1pDSTZJak00TGpZMExqRXpPQzR4TXpVaUxDSndiM0owSWpveE1qY3dMQ0pwWkNJNklqVmpNRFF3WmpGa0xUUTFaR0l0TkROaVpDMDRaRFEyTFdVME9UVXdaVFF6TXpjek5TSXNJbUZwWkNJNklqQWlMQ0p6WTNraU9pSmhkWFJ2SWl3aWJtVjBJam9pZEdOd0lpd2lkSGx3WlNJNmJuVnNiQ3dpYUc5emRDSTZJaUlzSW1Gc2NHNGlPbTUxYkd3c0luQmhkR2dpT2lJdklpd2lkR3h6SWpvaWRHeHpJaXdpYzI1cElqb2llRzFtYUd4d2VTNWpiMjBpTENKbWNDSTZiblZzYkN3aWJtRnRaU0k2SWxWVElQQ2ZoN3J3bjRlNElId2dRRkpoZVdScGEyRnNlQ0I4SUVaRE9UYzRSU0o5CnZsZXNzOi8vODFkNTU2NzUtODU3MC00YjQwLTlhNzctMzEyNTMzOWEwZjg2QDEwNC4xNy4xNDQuMjk6ODg4MD9lbmNyeXB0aW9uPW5vbmUmc2VjdXJpdHk9bm9uZSZ0eXBlPXdzJmhvc3Q9c3ByaW5nLXNvdW5kLThkOGUuMzYtOWZmLndvcmtlcnMuZGV2JnBhdGg9JTJGcHlpcCUzRFByb3h5SVAuS1IuQ01MaXVzc3NzLm5ldCMlRjAlOUYlODclQjAlRjAlOUYlODclQjdLUiVFOSU5RiVBOSVFNSU5QyU4QiVFNCVCOCVBOHlveWFwYWkuY29tCnNzOi8vWVdWekxUSTFOaTFuWTIwNldsSndaMkZDWlVkNGRFVk9TVmhuZG1od2ExcENTM281UjI1WFVsTXlaRmxqZURsUEsyRXlhWGRPTkQwQDIwMi41MC4yNTMuMzY6MTk5OTk/IyVGMCU5RiU4NyVBRSVGMCU5RiU4NyVCOUlUJUU2JTg0JThGJUU1JUE0JUE3JUU1JTg4JUE5JUU0JUI4JUE4eW95YXBhaS5jb20Kdmxlc3M6Ly85NzhkMmE1OC1iZDAxLTRiNjEtYjk1My1kYzhlNjY3Mjg0NjBAaHc4LmlyYW5pY2hlcmdoLmNvbTo5OTM/ZW5jcnlwdGlvbj1ub25lJnNlY3VyaXR5PXRscyZzbmk9aHc4LmlyYW5pY2hlcmdoLmNvbS4mZnA9Y2hyb21lJmFscG49aHR0cCUyRjEuMSZ0eXBlPXdzJnBhdGg9JTJGIyVFNiVBRiU4RiVFNSVBNCVBOSVFNiU5QiVCNCVFNiU5NiVCMCVFRiVCQyU4QyVFOCVBRiVCNyVFNSU4QSVBMCVFNyU5NCVCNSVFNiU4QSVBNSVFNyVCRSVBNCVFOSU5OCVCMiVFNiVBRCVBMiVFNSVBNCVCMSVFOCU4MSU5NApoeXN0ZXJpYTI6Ly9kb25ndGFpd2FuZy5jb21AWzIwMDE6YmM4OjMyZDc6MTdiOjoxMF06MjIwMDA/c2VjdXJpdHk9dGxzJnNuaT13d3cubWljcm9zb2Z0LmNvbSZpbnNlY3VyZT0xJmFscG49aDMjJUYwJTlGJTg3JUFCJUYwJTlGJTg3JUI3X0ZSXyVFNiVCMyU5NSVFNSU5QiVCRF9JUFY2CnNzOi8vWVdWekxUSTFOaTFuWTIwNlptRkNRVzlFTlRSck9EZFZTa2MzQDM4Ljg2LjEzNS4yNzoyMzc1IyVGMCU5RiU4NyVCQSVGMCU5RiU4NyVCOFVTLTM4Ljg2LjEzNS4yNy02MzYxJTIwJTdDJTIwY2xhc2hub2RlZnJlZS5jb20Kdmxlc3M6Ly83MDc1NmM3My0wMDAwLTQwMDAtODAwMC02NTAwMDAwMDAwMDBAMTk5LjE4MS4xOTcuOTk6NDQzPyZzZWN1cml0eT10bHMmZnA9Y2hyb21lJnNuaT1wYXJzYS1wYW5lbC11NDh3ZS53b3RpYzE1MzU2LndvcmtlcnMuZGV2JnR5cGU9d3MmaGVhZGVyVHlwZT1ub25lJmhvc3Q9cGFyc2EtcGFuZWwtdTQ4d2Uud290aWMxNTM1Ni53b3JrZXJzLmRldiZwYXRoPSUyRnB1bHNlZnAlM0RjaHJvbWUjJUYwJTlGJTg3JUE5JUYwJTlGJTg3JUFBJTIwR2VybWFueSUyMDIyOQpoeXN0ZXJpYTI6Ly9mYTkzNzM0NS02ZDNlLTRmZjQtODEyNy0xYTgzNjk4N2EwZGJAMTk1LjYzLjEyOC4yMToxMDQ0ND9zbmk9Z2VybWFueS5jbG91ZGhvdXNlMS5ydSMlNDBPdXRsaW5lUmVsZWFzZWRLZXklMjAlMjM2CnNzOi8vWTJoaFkyaGhNakF0YVdWMFppMXdiMng1TVRNd05UcHJNV1JDVDIxUFFqUnZjV2szVlcxd016ZGhNV0pSQDgyLjM4LjMxLjIxMDo4MDgwIyVGMCU5RiU4NyVBQyVGMCU5RiU4NyVBN0dCLTgyLjM4LjMxLjIxMC0wMDcyCmh5c3RlcmlhMjovL0FJYlhxbWJhZ2k4Y19wUFFGOFVreVFSZ0FsR2JrNWFUQG5lbWF6dS5ncmFuZHNlcnZlcjguaXI6ODQ0NT9pbnNlY3VyZT0xJm9iZnM9c2FsYW1hbmRlciZvYmZzLXBhc3N3b3JkPTV3bmh1bTh2OGE1ZjhtOXomc25pPWRvbmlnZS5ncmFuZHNlcnZlcjguaXIjJUYwJTlGJTg3JUIzJUYwJTlGJTg3JUIxTkxfMSU3QzEuOU1CJTJGcwp2bGVzczovL2VjNjEzNTc1LTU5NzItNDFjOS1hNTBmLTk1NzdiY2Q5NmNlM0Bzc3Nzc3NzLjI2MDkyMC0zLmtkbnMuZnI6NDQzP3NlY3VyaXR5PXRscyZ0eXBlPXhodHRwJnBhdGg9JTJGTmdJbkF6OEV2Z3hCSHVlQTluZTh0cUx6TFgmaG9zdD1zc3Nzc3NzLjI2MDkyMC0zLmtkbnMuZnImcGFja2V0RW5jb2Rpbmc9bm9uZSZhbHBuPWh0dHAlMkYxLjEmc25pPXNzc3Nzc3MuMjYwOTIwLTMua2Rucy5mciZmcD1hbmRyb2lkJm1vZGU9YXV0byNVUyUyMFZMRVNTLTA2JTIwJTdDJTIwZnJlZS1ub2Rlcwp2bGVzczovLzYyMDJiMjMwLTQxN2MtNGQ4ZS1iNjI0LTBmNzFhZmE5Yzc1ZEAxODUuMjI1LjE5NS4zMDo4ODgwP3NlY3VyaXR5PW5vbmUmdHlwZT13cyZwYXRoPS8maG9zdD12bXMubGlmZXRpbWUxOC53b3JrZXJzLmRldiZwYWNrZXRFbmNvZGluZz14dWRwJmVuY3J5cHRpb249bm9uZSNVbml0ZWQrQXJhYitFbWlyYXRlcwp2bGVzczovL2Q2NWNjMTRjLWY1M2YtNGZlMi1iMjYyLTk3ODU2NjAxMzE5Y0AxNjkuNDAuNDIuNzQ6NDQzP2Zsb3c9eHRscy1ycHJ4LXZpc2lvbiZmcD1yYW5kb20maG9zdD15YWhvby5jb20mcGJrPWUyUkxmNTdMaV8tTURaR0U5c3MxQldQZ1A1NG1xUmI1UGZYaFcyamNWVmcmc2VjdXJpdHk9cmVhbGl0eSZzaWQ9YzM5Y2M3MzEwYSZzbmk9eWFob28uY29tJnR5cGU9dGNwI1VTIPCfh7rwn4e4IHwgQFJheWRpa2FseCB8IENBRTY4MAp0cm9qYW46Ly8yYmNmYmZiYS1iNDQ2LTRhZDUtOTNhZC03MmFmOWUwMDhmNjFAYmxhY2tzaGFkb3cuZHBkbnMub3JnOjQ0Mz9zZWN1cml0eT10bHMmc25pPWJsYWNrc2hhZG93LmRwZG5zLm9yZyZpbnNlY3VyZT0wJmFsbG93SW5zZWN1cmU9MCZ0eXBlPXdzJmhvc3Q9YmxhY2tzaGFkb3cuZHBkbnMub3JnJnBhdGg9JTJGMTk1LjEyMy4yMTguMTc0LTQ0MyMlRTclQkUlOEUlRTUlOUMlOEIlRTQlQjglQTh5b3lhcGFpLmNvbQpzczovL1lXVnpMVEkxTmkxblkyMDZOMlV4WkdRMFl6VTFZbVk0TldSaE5RQDIxMi4xOTIuMTMuOTE6MzAxMjk/IyVGMCU5RiU4NyVCNyVGMCU5RiU4NyVCQSUyMFJVJUU0JUJGJTg0JUU3JUJFJTg1JUU2JTk2JUFGJUU0JUI4JUE4eW95YXBhaS5jb20K";
+
+var SUBS = [
+  ["yoyapai 今日 2026-11-27", 213, "0.0533", "https://freenode.yoyapai.com/2026/11/27-yoyapai.com-ssrv2ray-vpn-mianfei-jie-dian.txt"],
+  ["yoyapai 昨日 2026-11-26", 210, "0.0523", "https://freenode.yoyapai.com/2026/11/26-yoyapai.com-ssrv2ray-vpn-mianfei-jie-dian.txt"],
+  ["free18 v.txt", 222, "0.0595", "https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt"],
+  ["ermaozi", 403, "0.0735", "https://blog.ermao.net/sub/v2ray/ermao.net"],
+  ["clashnodefree v2ray", 4053, "0.8803", "https://clashnodefree.com/sub/v2ray.txt"],
+  ["NodesRadar VLESS", 928, "0.2800", "https://radarhub.top/by-protocol/vless.txt"],
+  ["NoMoreWalls list.txt", 324, "0.0567", "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"],
+  ["mahdi Eternity.txt", 198, "0.0292", "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt"],
+  ["shaoyouvip base64", 4, "0.0006", "https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt"],
+  ["free-nodes sub", 62, "0.0122", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"],
+  ["Pawdroid sub_en", 20, "0.0036", "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/static/sub_en"],
+  ["0xRadikal top100", 100, "0.0226", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt"]
+];
+
+function protoOf(line){ var m = line.match(/^([a-z0-9]+):\/\//i); return m ? m[1].toLowerCase() : ""; }
+
+function nameOf(line){
+  var hash = line.indexOf("#");
+  if (hash >= 0 && line.indexOf("vmess://") !== 0){
+    try { return decodeURIComponent(line.slice(hash + 1)) || "未命名"; } catch(e){ return line.slice(hash + 1) || "未命名"; }
+  }
+  if (line.indexOf("vmess://") === 0){
+    try {
+      var raw = line.slice(8);
+      var txt = raw;
+      try { txt = decodeURIComponent(raw); } catch(e){}
+      if (txt.charAt(0) === "{"){ var j0 = JSON.parse(txt); if (j0.ps) return j0.ps; }
+      var b = txt.replace(/-/g,"+").replace(/_/g,"/");
+      while (b.length % 4) b += "=";
+      var dec = decodeURIComponent(escape(atob(b)));
+      var j = JSON.parse(dec);
+      if (j.ps) return j.ps;
+    } catch(e){}
+    return "vmess 节点";
+  }
+  return "未命名";
+}
+
+function copyText(text, msg){
+  function done(){
+    var el = document.getElementById("copiedMsg");
+    el.textContent = msg;
+    setTimeout(function(){ el.textContent = ""; }, 2600);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+}
+
+document.getElementById("copyAll").addEventListener("click", function(){
+  copyText(NODES.join("\n"), "已复制全部 50 条，去 V2rayN 粘贴导入吧");
+});
+document.getElementById("copyB64").addEventListener("click", function(){
+  copyText(B64, "已复制 Base64 版（50 条）");
+});
+
+/* 协议筛选 */
+var counts = {};
+NODES.forEach(function(n){ var p = protoOf(n); counts[p] = (counts[p] || 0) + 1; });
+var order = ["ss","vless","trojan","vmess","hysteria2"];
+var filtersEl = document.getElementById("filters");
+var current = "all";
+
+function addFilterBtn(key, label){
+  var b = document.createElement("button");
+  b.className = "fbtn" + (key === "all" ? " on" : "");
+  b.textContent = label;
+  b.setAttribute("data-k", key);
+  b.addEventListener("click", function(){
+    current = key;
+    var all = filtersEl.querySelectorAll(".fbtn");
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i].getAttribute("data-k") === key);
+    render();
+  });
+  filtersEl.appendChild(b);
+}
+addFilterBtn("all", "全部 " + NODES.length);
+order.forEach(function(p){ if (counts[p]) addFilterBtn(p, p + " " + counts[p]); });
+
+function render(){
+  var list = document.getElementById("nodeList");
+  list.innerHTML = "";
+  var shown = 0;
+  NODES.forEach(function(line, i){
+    var p = protoOf(line);
+    if (current !== "all" && p !== current) return;
+    shown++;
+    var row = document.createElement("div"); row.className = "node";
+    var idx = document.createElement("span"); idx.className = "idx"; idx.textContent = (i + 1);
+    var tag = document.createElement("span"); tag.className = "proto"; tag.textContent = p;
+    var meta = document.createElement("div"); meta.className = "nmeta";
+    var nm = document.createElement("div"); nm.className = "nname"; nm.textContent = nameOf(line);
+    var lk = document.createElement("div"); lk.className = "nlink"; lk.textContent = line;
+    meta.appendChild(nm); meta.appendChild(lk);
+    var btn = document.createElement("button"); btn.className = "mini"; btn.textContent = "复制";
+    btn.addEventListener("click", function(){ copyText(line, "已复制第 " + (i + 1) + " 条"); });
+    row.appendChild(idx); row.appendChild(tag); row.appendChild(meta); row.appendChild(btn);
+    list.appendChild(row);
+  });
+  document.getElementById("showNote").textContent =
+    current === "all" ? "共 50 条 · 全部来自订阅抽样" : ("当前显示 " + shown + " 条（" + current + "）· 顶部按钮复制的是全部 50 条");
+}
+render();
+
+/* 订阅来源 */
+var subList = document.getElementById("subList");
+SUBS.forEach(function(s){
+  var d = document.createElement("div"); d.className = "sub";
+  var head = document.createElement("div");
+  var nm = document.createElement("span"); nm.className = "sname"; nm.textContent = s[0];
+  var ct = document.createElement("span"); ct.className = "scount"; ct.textContent = "（" + s[1] + " 条，" + s[2] + " MB）";
+  head.appendChild(nm); head.appendChild(ct);
+  var row = document.createElement("div"); row.className = "srow";
+  var a = document.createElement("a"); a.href = s[3]; a.target = "_blank"; a.rel = "noopener"; a.textContent = s[3];
+  var btn = document.createElement("button"); btn.className = "mini"; btn.textContent = "复制";
+  btn.addEventListener("click", function(){ copyText(s[3], "已复制订阅链接：" + s[0]); });
+  row.appendChild(a); row.appendChild(btn);
+  d.appendChild(head); d.appendChild(row);
+  subList.appendChild(d);
+});
+</script>
+</body>
+</html>
